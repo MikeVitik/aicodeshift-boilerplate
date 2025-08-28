@@ -139,7 +139,7 @@ export class TestRunner {
   ): Promise<string> {
     // This is a simplified implementation
     // In a real implementation, you would need to properly apply the transformer
-    const tempFile = path.join(process.cwd(), "temp-test-file.ts");
+    const tempFile = path.join(process.cwd(), "tmp", "temp-test-file.ts");
 
     try {
       await this.fileUtils.writeFile(tempFile, content);
