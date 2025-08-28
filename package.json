@@ -16,7 +16,7 @@
     "lint:fix": "eslint src/**/*.ts --fix",
     "stylelint": "stylelint examples/**/*.css examples/**/*.scss",
     "stylelint:fix": "stylelint examples/**/*.css examples/**/*.scss --fix",
-    "dev": "ts-node src/cli/index.ts"
+    "dev": "ts-node src/cli/index.ts test"
   },
   "keywords": [
     "codeshift",
@@ -28,14 +28,17 @@
   "author": "",
   "license": "MIT",
   "dependencies": {
-    "jscodeshift": "^0.15.1",
-    "yargs": "^17.7.2",
     "chalk": "^4.1.2",
     "diff": "^5.1.0",
-    "glob": "^10.3.10"
+    "glob": "^10.3.10",
+    "jscodeshift": "^0.15.1",
+    "yargs": "^17.7.2"
   },
   "devDependencies": {
+    "@types/diff": "^7.0.2",
+    "@types/eslint": "^9.6.1",
     "@types/jest": "^29.5.8",
+    "@types/jscodeshift": "^17.3.0",
     "@types/node": "^20.8.10",
     "@typescript-eslint/eslint-plugin": "^6.11.0",
     "@typescript-eslint/parser": "^6.11.0",

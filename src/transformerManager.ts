@@ -1,9 +1,8 @@
-import { TransformResult, TransformStats, Logger, Config } from './types';
-import { FileUtils } from './utils/fileUtils';
-import { Validator } from './utils/validator';
-import { ConsoleLogger } from './utils/logger';
-import { transformers, TransformerName } from './transformers';
-import { BaseTransformer } from './transformers/baseTransformer';
+import { TransformerName, transformers } from "./transformers";
+import { Config, Logger, TransformStats } from "./types";
+import { FileUtils } from "./utils/fileUtils";
+import { ConsoleLogger } from "./utils/logger";
+import { Validator } from "./utils/validator";
 
 export class TransformerManager {
   private config: Config;
@@ -29,11 +28,13 @@ export class TransformerManager {
       changedFiles: 0,
       errors: 0,
       warnings: 0,
-      duration: 0
+      duration: 0,
     };
 
     try {
-      this.logger.info(`Starting transformation with '${transformerName}' on directory: ${directory}`);
+      this.logger.info(
+        `Starting transformation with '${transformerName}' on directory: ${directory}`
+      );
 
       // Get transformer
       const TransformerClass = transformers[transformerName];
@@ -41,7 +42,11 @@ export class TransformerManager {
         throw new Error(`Unknown transformer: ${transformerName}`);
       }
 
-      const transformer = new TransformerClass(this.fileUtils, this.validator, this.logger);
+      const transformer = new TransformerClass(
+        this.fileUtils,
+        this.validator,
+        this.logger
+      );
 
       // Find files to process
       const files = await this.fileUtils.findFiles(directory);
@@ -51,14 +56,16 @@ export class TransformerManager {
 
       // Process files sequentially
       for (const filePath of files) {
-        this.logger.progress(`Processing: ${this.fileUtils.getRelativePath(filePath, directory)}`);
-        
+        this.logger.info(
+          `Processing: ${this.fileUtils.getRelativePath(filePath, directory)}`
+        );
+
         const result = await transformer.processFile(filePath, options);
-        
+
         if (result.hasChanges) {
           stats.changedFiles++;
         }
-        
+
         stats.errors += result.errors.length;
         stats.warnings += result.warnings.length;
 
@@ -66,19 +73,20 @@ export class TransformerManager {
         for (const error of result.errors) {
           this.logger.error(`Error in ${filePath}: ${error}`);
         }
-        
+
         for (const warning of result.warnings) {
           this.logger.warn(`Warning in ${filePath}: ${warning}`);
         }
       }
 
       stats.duration = Date.now() - startTime;
-      
-      this.logger.success(`Transformation completed in ${stats.duration}ms`);
-      this.logger.info(`Statistics: ${stats.changedFiles}/${stats.totalFiles} files changed, ${stats.errors} errors, ${stats.warnings} warnings`);
 
+      this.logger.info(`Transformation completed in ${stats.duration}ms`);
+      this.logger.info(
+        `Statistics: ${stats.changedFiles}/${stats.totalFiles} files changed, ${stats.errors} errors, ${stats.warnings} warnings`
+      );
     } catch (error) {
-      this.logger.error('Transformation failed:', error);
+      this.logger.error("Transformation failed:", error);
       throw error;
     }
 

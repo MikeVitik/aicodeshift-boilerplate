@@ -1,11 +1,10 @@
-import * as fs from 'fs';
-import * as path from 'path';
-import { TestResult, Config } from './types';
-import { FileUtils } from './utils/fileUtils';
-import { Validator } from './utils/validator';
-import { ConsoleLogger } from './utils/logger';
-import { DiffUtils } from './utils/diffUtils';
-import { TransformerManager } from './transformerManager';
+import * as fs from "fs";
+import * as path from "path";
+import { TransformerManager } from "./transformerManager";
+import { Config, TestResult } from "./types";
+import { FileUtils } from "./utils/fileUtils";
+import { ConsoleLogger } from "./utils/logger";
+import { Validator } from "./utils/validator";
 
 export class TestRunner {
   private config: Config;
@@ -26,7 +25,7 @@ export class TestRunner {
     const results: TestResult[] = [];
     const transformers = this.transformerManager.getAvailableTransformers();
 
-    this.logger.info('Starting test suite...');
+    this.logger.info("Starting test suite...");
 
     for (const transformerName of transformers) {
       this.logger.info(`Testing transformer: ${transformerName}`);
@@ -34,7 +33,7 @@ export class TestRunner {
       results.push(result);
     }
 
-    this.logger.info('Test suite completed');
+    this.logger.info("Test suite completed");
     return results;
   }
 
@@ -43,24 +42,31 @@ export class TestRunner {
       transformerName,
       passed: true,
       errors: [],
-      snapshots: []
+      snapshots: [],
     };
 
     try {
-      const examplesDir = path.join(process.cwd(), 'examples');
-      const expectedDir = path.join(process.cwd(), 'expected');
-      const snapshotsDir = path.join(process.cwd(), 'snapshots', transformerName);
+      const examplesDir = path.join(process.cwd(), "examples");
+      const expectedDir = path.join(process.cwd(), "expected");
+      const snapshotsDir = path.join(
+        process.cwd(),
+        "snapshots",
+        transformerName
+      );
 
       // Create snapshots directory if it doesn't exist
-      if (!await this.fileUtils.directoryExists(snapshotsDir)) {
+      if (!(await this.fileUtils.directoryExists(snapshotsDir))) {
         await fs.promises.mkdir(snapshotsDir, { recursive: true });
       }
 
       // Find example files
       const exampleFiles = await this.fileUtils.findFiles(examplesDir);
-      
+
       for (const exampleFile of exampleFiles) {
-        const relativePath = this.fileUtils.getRelativePath(exampleFile, examplesDir);
+        const relativePath = this.fileUtils.getRelativePath(
+          exampleFile,
+          examplesDir
+        );
         const expectedFile = path.join(expectedDir, relativePath);
         const snapshotFile = path.join(snapshotsDir, relativePath);
 
@@ -70,19 +76,24 @@ export class TestRunner {
         const exampleContent = await this.fileUtils.readFile(exampleFile);
 
         // Apply transformation
-        const transformedContent = await this.applyTransformation(exampleContent, transformerName);
+        const transformedContent = await this.applyTransformation(
+          exampleContent,
+          transformerName
+        );
 
         // Check if expected file exists
         if (await this.fileUtils.fileExists(expectedFile)) {
           const expectedContent = await this.fileUtils.readFile(expectedFile);
-          
+
           if (transformedContent !== expectedContent) {
             // Generate snapshot
             await this.fileUtils.writeFile(snapshotFile, transformedContent);
             result.snapshots.push(snapshotFile);
             result.passed = false;
-            
-            this.logger.warn(`Mismatch detected for ${relativePath}. Snapshot saved to ${snapshotFile}`);
+
+            this.logger.warn(
+              `Mismatch detected for ${relativePath}. Snapshot saved to ${snapshotFile}`
+            );
           }
         } else {
           // Generate expected file
@@ -94,18 +105,20 @@ export class TestRunner {
         const tempFile = `${exampleFile}.temp`;
         await this.fileUtils.writeFile(tempFile, transformedContent);
         const validation = await this.validator.validateFile(tempFile);
-        
+
         if (!validation.isValid) {
-          result.errors.push(...validation.errors.map(error => `${relativePath}: ${error}`));
+          result.errors.push(
+            ...validation.errors.map((error) => `${relativePath}: ${error}`)
+          );
           result.passed = false;
         }
 
         // Clean up temp file
         await fs.promises.unlink(tempFile);
       }
-
     } catch (error) {
-      const errorMessage = error instanceof Error ? error.message : String(error);
+      const errorMessage =
+        error instanceof Error ? error.message : String(error);
       result.errors.push(`Test error: ${errorMessage}`);
       result.passed = false;
       this.logger.error(`Error testing transformer ${transformerName}:`, error);
@@ -120,14 +133,20 @@ export class TestRunner {
     return result;
   }
 
-  private async applyTransformation(content: string, transformerName: string): Promise<string> {
+  private async applyTransformation(
+    content: string,
+    transformerName: string
+  ): Promise<string> {
     // This is a simplified implementation
     // In a real implementation, you would need to properly apply the transformer
-    const tempFile = path.join(process.cwd(), 'temp-test-file.ts');
-    
+    const tempFile = path.join(process.cwd(), "temp-test-file.ts");
+
     try {
       await this.fileUtils.writeFile(tempFile, content);
-      await this.transformerManager.transformFiles(transformerName as any, path.dirname(tempFile));
+      await this.transformerManager.transformFiles(
+        transformerName as any,
+        path.dirname(tempFile)
+      );
       return await this.fileUtils.readFile(tempFile);
     } finally {
       if (await this.fileUtils.fileExists(tempFile)) {
