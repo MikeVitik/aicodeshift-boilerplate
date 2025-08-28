@@ -1,0 +1,17 @@
+{
+  "logLevel": "info",
+  "eslintConfig": {
+    "extends": [".eslintrc.js"]
+  },
+  "stylelintConfig": {
+    "extends": [".stylelintrc.js"]
+  },
+  "excludePatterns": [
+    "node_modules/**",
+    "dist/**",
+    "build/**",
+    ".git/**"
+  ],
+  "fileExtensions": [".ts", ".tsx", ".css", ".scss"],
+  "recursive": true
+}
